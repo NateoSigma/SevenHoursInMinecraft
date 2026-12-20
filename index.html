@@ -1,1381 +1,246 @@
 <!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Seven Hours In Minecraft</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            height: 100vh;
-            overflow: hidden;
-            background: #050505;
-            color: white;
-            font-family: Arial, sans-serif;
-        }
-
-        #menu {
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 60px;
-            margin-bottom: 50px;
-            letter-spacing: 4px;
-            color: #b30000;
-            text-shadow: 0 0 10px red, 0 0 30px darkred;
-            animation: miganie 1.2s infinite;
-        }
-
-        @keyframes miganie {
-            0%, 100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.2;
-            }
-        }
-
-        button {
-            display: block;
-            width: 300px;
-            margin: 18px auto;
-            padding: 18px;
-            background: #0c0c0c;
-            color: white;
-            border: 2px solid #9b0000;
-            font-size: 22px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        button:hover {
-            background: #8b0000;
-            box-shadow: 0 0 20px red;
-            transform: scale(1.05);
-        }
-		
-		button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        button:disabled:hover {
-            background: #0c0c0c;
-            box-shadow: none;
-            transform: none;
-        }
-
-        .okno {
-            display: none;
-            position: fixed;
-            z-index: 10;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: #080808;
-            border: 3px solid #9b0000;
-            box-shadow: 0 0 30px red;
-            padding: 30px;
-            width: 450px;
-            max-width: 90%;
-            text-align: center;
-        }
-
-        #gra {
-            display: none;
-            height: 100vh;
-            background: #111;
-            position: relative;
-        }
-
-        #czas {
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 32px;
-            font-weight: bold;
-        }
-
-        #noc {
-            position: absolute;
-            top: 20px;
-            right: 30px;
-            font-size: 22px;
-            color: #aaa;
-        }
-
-        .drzwi {
-            position: absolute;
-            bottom: 0;
-            width: 180px;
-            height: 70vh;
-            border: 4px solid #555;
-            background: #222;
-            text-align: center;
-            padding-top: 20px;
-        }
-		
-		.przeciwnik img {
-            width: 120px;
-            max-width: 90%;
-            image-rendering: pixelated;
-        }
-
-        #leweDrzwi {
-            left: 40px;
-        }
-
-        #praweDrzwi {
-            right: 40px;
-        }
-		
-		#vent {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-
-            width: 180px;
-            height: 90px;
-
-            background: #111;
-            border: 5px solid #555;
-            box-shadow: inset 0 0 20px #000;
-
-            overflow: hidden;
-        }
-
-        .vent-rurka {
-            width: 100%;
-            height: 100%;
-        
-            background:
-                repeating-linear-gradient(
-                    0deg,
-                    #333 0px,
-                    #333 8px,
-                            #111 8px,
-                    #111 14px
-                );
-        
-            opacity: 0.8;
-        }
-		
-		#przyciskVent {
-            position: absolute;
-            bottom: 5px;
-            left: 50%;
-            transform: translateX(-50%);
-
-            width: 150px;
-            padding: 8px;
-            margin: 0;
-
-            font-size: 14px;
-            z-index: 2;
-        }
-
-        #vent.zamkniety {
-            background: #700000;
-            border-color: red;
-        }
-		
-		.enderman {
-            margin-top: 10px;
-        }
-
-        .enderman img {
-            width: 100px;
-            image-rendering: pixelated;
-        }
-		
-		#creacing {
-            display: none;
-            position: absolute;
-            top: 25%;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 100;
-        }
-
-        #creacing img {
-            width: 180px;
-            image-rendering: pixelated;
-            animation: miganie 0.5s infinite;
-        }
-		
-		#spider {
-            display: none;
-            position: absolute;
-            top: 25%;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 500;
-        }
-
-        #spider img {
-            width: 150px;
-            image-rendering: pixelated;
-            animation: spiderRuch 0.4s infinite alternate;
-        }
-		
-		#phantom {
-            display: none;
-            position: absolute;
-            top: 15%;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 100;
-        }
-
-        #phantom img {
-            width: 180px;
-            image-rendering: pixelated;
-        }
-
-        @keyframes spiderRuch {
-            from {
-                transform: translateY(0);
-            }
-            to {
-                transform: translateY(-10px);
-            }
-        }
-
-        .pajeczyna {
-            outline: 3px solid white;
-            box-shadow: 0 0 15px white;
-        }
-
-
-        .pajeczyna::after {
-            content: "🕸️";
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 45px;
-            background: rgba(0, 0, 0, 0.65);
-            z-index: 300;
-            pointer-events: none;
-        }
-
-        .drzwi.zamkniete {
-            background: #700000;
-            border-color: red;
-        }
-
-        .przeciwnik {
-            display: none;
-            margin-top: 50px;
-            font-size: 30px;
-            color: red;
-            animation: miganie 0.4s infinite;
-        }
-
-        .przyciskDrzwi {
-            position: absolute;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-
-        #komunikat {
-            position: absolute;
-            top: 80px;
-            width: 100%;
-            text-align: center;
-            color: #ff5555;
-            font-size: 22px;
-        }
-
-		#flash {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: white;
-            opacity: 0;
-            pointer-events: none;
-            z-index: 9999;
-        }
-
-        #flash.aktywny {
-            animation: blysk 1.5s ease-out forwards;
-        }
-
-		#flashCooldown {
-            position: absolute;
-            top: 125px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #00ff00;
-            font-size: 20px;
-            font-weight: bold;
-            text-shadow: 0 0 8px currentColor;
-        }
-
-        #flashCooldown.cooldown {
-            color: red;
-        }
-
-		#bateriaPanel {
-            position: absolute;
-            top: 110px;
-            left: 20px;
-            color: white;
-            font-size: 18px;
-            font-weight: bold;
-            z-index: 200;
-        }
-
-        #bateriaTlo {
-            width: 150px;
-            height: 15px;
-            background: #333;
-            border: 2px solid white;
-            margin-top: 5px;
-        }
-
-        #bateriaPasek {
-            width: 100%;
-            height: 100%;
-            background: limegreen;
-            transition: width 0.2s, background 0.2s;
-        }
-
-        @keyframes blysk {
-            0% {
-                opacity: 0;
-            }
-
-            10% {
-                opacity: 1;
-            }
-
-            100% {
-                opacity: 0;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <div id="menu">
-        <div>
-            <h1>SEVEN HOURS<br>IN MINECRAFT</h1>
-
-            <button onclick="opisPrzeciwnikow()">
-                Description Monster
-            </button>
-			
-			<button onclick="pokazSterowanie()">
-			    Controls
-			</button>
-
-            <button onclick="wyborNocy()">
-                Choice of the Night
-            </button>
-        </div>
-    </div>
-
-    <div class="okno" id="opisOkno">
-        <h2>Description Monster</h2>
-
-        <h3>Zombie</h3>
-        <p>
-            It appears in the left door, you have
-            <b>5 seconds</b> to close it.
-        </p>
-
-        <hr>
-
-        <h3>Skeleton</h3>
-        <p>
-            It appears in the right door, you have
-            <b>4 seconds</b> to close it.
-        </p>
-
-        <hr>
-
-        <h3>Slime</h3>
-        <p>
-            It appears in the vent, you have
-            <b>6 seconds</b> to close it.
-        </p>
-
-        <hr>
-
-        <h3>Enderman</h3>
-        <p>
-            It appears in the left or right door, you have
-            <b>2.5 seconds</b> to close it.
-        </p>
-		
-		<hr>
-		
-		<h3>Creacing</h3>
-        <p>
-            He appears in the middle of the screen, to defeat him you need to press F
-            <b>3 seconds</b>
-        </p>
-		
-		<hr>
-
-		<h3>Spider</h3>
-		<p>It covers a door or the vent with a web. Use F to remove it.</p>
-
-		<hr>
-
-		<h3>Phantom</h3>
-		<p>It appears every 8.5–10 seconds. Press E to fend it off with a quick electric shock. You have 3 seconds to do so.</p>
-
-        <button onclick="zamknijOpis()">BACK</button>
-    </div>
-	
-	<div class="okno" id="sterowanieOkno">
-        <h2>CONTROLS</h2>
-
-        <p><b>A</b> – Close Left Door</p>
-        <p><b>D</b> – Close Right Door</p>
-        <p><b>S</b> – Close Vent</p>
-        <p><b>F</b> – Flash</p>
-		<p><b>E</b> – Electric shock</p>
-
-        <button onclick="zamknijSterowanie()">BACK</button>
-    </div>
-
-    <div class="okno" id="wyborNocyOkno">
-        <h2>Choice of the Night</h2>
-
-        <button onclick="muzykaNocy(1); rozpocznijNight(1)">NIGHT 1</button>
-        <button id="night2Button" onclick="muzykaNocy(2); rozpocznijNight(2)" style="display: none;">NIGHT 2</button>
-        <button id="night3Button" onclick="muzykaNocy(3); rozpocznijNight(3)" style="display: none;">NIGHT 3</button>
-        <button id="night4Button" onclick="muzykaNocy(4); rozpocznijNight(4)" style="display: none;">NIGHT 4</button>
-        <button id="night5Button" onclick="muzykaNocy(5); rozpocznijNight(5)" style="display: none;">NIGHT 5</button>
-        <button id="night6Button" onclick="muzykaNocy(6); rozpocznijNight(6)" style="display: none;">NIGHT 6</button>
-		
-        <button onclick="zamknijWyborNocy()">=== BACK ===</button>
-    </div>
-	
-	<div class="okno" id="wygranaOkno">
-        <h2>Winner!</h2>
-        <p>Won Night 1!</p>
-
-        <button onclick="zamknijWygrana()">
-            BACK
-        </button>
-    </div>
-	
-    <div id="gra">
-	    <div id="flash"></div>
-
-        <div id="czas">12 AM</div>
-		        <div id="bateriaPanel">
-            BATTERY: <span id="bateriaTekst">100%</span>
-
-            <div id="bateriaTlo">
-                <div id="bateriaPasek"></div>
-            </div>
-        </div>
-        <div id="noc">NIGHT 1</div>
-		<div id="flashCooldown">FLASH: READY</div>
-		<div id="phantom">
-            <img src="phantom.png" alt="Phantom">
-        </div>
-        <div id="komunikat"></div>
-		
-		<div id="creacing">
-            <img src="creacing.png" alt="Creacing">
-        </div>
-		
-		<div id="spider">
-            <img src="spider.png" alt="Spider">
-        </div>
-
-        <div class="drzwi" id="leweDrzwi">
-            <div id="zombie" class="przeciwnik">
-                <img src="zombie.png" alt="Zombie">
-            </div>
-			
-			<div id="endermanLewy" class="przeciwnik enderman">
-			    <img src="enderman.png" alt="Enderman">
-			</div>
-
-            <button class="przyciskDrzwi"
-                    onclick="zamknijLeweDrzwi()">
-                CLOSE
-            </button>
-        </div>
-
-        <div class="drzwi" id="praweDrzwi">
-            <div id="skeleton" class="przeciwnik">
-                <img src="skeleton.png" alt="Skeleton">
-            </div>
-			
-			<div id="endermanPrawy" class="przeciwnik enderman">
-                <img src="enderman.png" alt="Enderman">
-            </div>
-
-            <button class="przyciskDrzwi"
-                    onclick="zamknijPraweDrzwi()">
-                CLOSE
-            </button>
-        </div>
-
-    <div id="vent">
-
-        <div id="slime" class="przeciwnik">
-            <img src="slime.png" alt="Slime">
-        </div>
-
-        <div class="vent-rurka"></div>
-
-        <button id="przyciskVent" onclick="zamknijVent()">
-            CLOSE VENT
-        </button>
-
-    </div>
-
-    </div>
-
-    <script>
-        let zombieSpawnTimer;
-        let skeletonSpawnTimer;
-        let zombieAttackTimer;
-        let skeletonAttackTimer;
-		let slimeSpawnTimer;
-        let slimeAttackTimer;
-		let endermanSpawnTimer;
-        let endermanAttackTimer;
-		let creacingSpawnTimer;
-        let creacingAttackTimer;
-		let spiderSpawnTimer;
-        let spiderAttackTimer;
-        let spiderWebTimer;
-        let phantomSpawnTimer;
-        let phantomAttackTimer;
-
-        let gameTimer;
-
-        let flashCooldownTimer = null;
-        let aktualnaNoc = 1;
-		let odblokowanaNoc = Number(localStorage.getItem("odblokowanaNoc")) || 1;
-		
-        let godzina = 0;
-		let bateria = 100;
-        
-        let graTrwa = false;
-
-        let endermanStrona = null;
-		let spiderMiejsce = null;
-		
-		let flashGotowy = true;
-
-        let zombieAktywny = false;
-        let skeletonAktywny = false;
-		let slimeAktywny = false;
-		let endermanAktywny = false;
-        let creacingAktywny = false;
-		let spiderAktywny = false;
-		let phantomAktywny = false;
-
-        function opisPrzeciwnikow() {
-            document.getElementById("menu").style.display = "none";
-            document.getElementById("opisOkno").style.display = "block";
-        }
-
-        function zamknijOpis() {
-            document.getElementById("opisOkno").style.display = "none";
-            document.getElementById("menu").style.display = "flex";
-        }
-		
-		function pokazSterowanie() {
-            document.getElementById("menu").style.display = "none";
-            document.getElementById("sterowanieOkno").style.display = "block";
-        }
-
-        function zamknijSterowanie() {
-            document.getElementById("sterowanieOkno").style.display = "none";
-            document.getElementById("menu").style.display = "flex";
-        }
-
-        function wyborNocy() {
-
-            document.getElementById("wyborNocyOkno").style.display = "block";
-
-            if (odblokowanaNoc >= 2) {
-                document.getElementById("night2Button").style.display = "block";
-            }
-
-            if (odblokowanaNoc >= 3) {
-                document.getElementById("night3Button").style.display = "block";
-            }
-			
-			if (odblokowanaNoc >= 4) {
-                document.getElementById("night4Button").style.display = "block";
-            }
-			
-			if (odblokowanaNoc >= 5) {
-                document.getElementById("night5Button").style.display = "block";
-            }
-
-			if (odblokowanaNoc >= 6) {
-                document.getElementById("night6Button").style.display = "block";
-            }
-
-        }
-		
-        function zamknijWyborNocy() {
-            document.getElementById("wyborNocyOkno").style.display = "none";
-        }
-
-        function rozpocznijNight(numerNocy) {
-				
-            wyczyscTimery();
-
-            aktualnaNoc = numerNocy;
-
-            graTrwa = true;
-            godzina = 0;
-			bateria = 100;
-
-            flashGotowy = true;
-            if (flashCooldownTimer !== null) {
-                clearInterval(flashCooldownTimer);
-                flashCooldownTimer = null;
-            }
-            document.getElementById("flashCooldown").textContent = "FLASH: READY";
-            document.getElementById("flashCooldown").classList.remove("cooldown");
-            document.getElementById("flash").classList.remove("aktywny");
-
-            zombieAktywny = false;
-            skeletonAktywny = false;
-			slimeAktywny = false;
-            endermanAktywny = false;
-            creacingAktywny = false;
-			spiderAktywny = false;
-            phantomAktywny = false;
-
-            spiderMiejsce = null;
-            document.getElementById("phantom").style.display = "none";
-
-            document.getElementById("wyborNocyOkno").style.display = "none";
-            document.getElementById("noc").textContent = "NIGHT " + aktualnaNoc;
-
-            document.getElementById("menu").style.display = "none";
-            document.getElementById("opisOkno").style.display = "none";
-            document.getElementById("gra").style.display = "block";
-
-            document.getElementById("czas").textContent = "12 AM";
-            document.getElementById("komunikat").textContent = "";
-
-            document.getElementById("bateriaTekst").textContent = "100%";
-            document.getElementById("bateriaPasek").style.width = "100%";
-            document.getElementById("bateriaPasek").style.background = "limegreen";
-
-            document.getElementById("zombie").style.display = "none";
-            document.getElementById("skeleton").style.display = "none";
-            document.getElementById("slime").style.display = "none";
-            document.getElementById("endermanLewy").style.display = "none";
-            document.getElementById("endermanPrawy").style.display = "none";
-            document.getElementById("creacing").style.display = "none";
-
-            document.getElementById("leweDrzwi").classList.remove("zamkniete");
-            document.getElementById("praweDrzwi").classList.remove("zamkniete");
-            document.getElementById("vent").classList.remove("zamkniety");
-
-            document.getElementById("spider").style.display = "none";
-
-            document.getElementById("leweDrzwi").classList.remove("pajeczyna");
-            document.getElementById("praweDrzwi").classList.remove("pajeczyna");
-            document.getElementById("vent").classList.remove("pajeczyna");
-
-            gameTimer = setInterval(function() {
-
-                if (!graTrwa) return;
-
-                godzina++;
-
-                if (godzina < 7) {
-                    document.getElementById("czas").textContent =
-                        godzina + " AM";
-                } else {
-                    document.getElementById("czas").textContent = "7 AM";
-                    zakonczNight();
-                }
-
-            }, 15000);
-
-            ustawZombie();
-            ustawSkeleton();
-
-            if (aktualnaNoc >= 2) {
-                ustawSlime();
-            }
-
-            if (aktualnaNoc >= 3) {
-                ustawEnderman();
-            }
-			
-			if (aktualnaNoc >= 4) {
-                creacingAktywny = false;
-                document.getElementById("creacing").style.display = "none";
-                ustawCreacing();
-            }
-			
-			if (aktualnaNoc >= 5) {
-                ustawSpider();
-            }
-
-			if (aktualnaNoc >= 6) {
-                ustawPhantom();
-            }
-
-        }
-		
-		let aktualnaMuzyka = null;
-
-        function muzykaNocy(numer) {
-            if (aktualnaMuzyka) {
-                aktualnaMuzyka.pause();
-                aktualnaMuzyka.currentTime = 0;
-            }
-
-            aktualnaMuzyka = new Audio(numer + ".mp3");
-            aktualnaMuzyka.loop = false;
-            aktualnaMuzyka.play();
-        }
-		
-		function czasPotwora(czas) {
-            const przyspieszenie = (aktualnaNoc - 1) * 200;
-            return Math.max(500, czas - przyspieszenie);
-        }
-
-        function ustawZombie() {
-
-            if (!graTrwa) return;
-
-            zombieAktywny = false;
-            document.getElementById("zombie").style.display = "none";
-
-            let czasZombie = czasPotwora(Math.random() * 7000 + 6000);
-
-            zombieSpawnTimer = setTimeout(function() {
-
-                if (!graTrwa) return;
-
-                
-                if (document.getElementById("leweDrzwi").classList.contains("zamkniete")) {
-                    ustawZombie();
-                    return;
-                }
-                zombieAktywny = true;
-                document.getElementById("zombie").style.display = "block";
-
-                document.getElementById("komunikat").textContent =
-                    "ZOMBIE! Close Left Door!";
-
-                zombieAttackTimer = setTimeout(function() {
-
-                    if (graTrwa && zombieAktywny) {
-                        przegrana("Zombie");
-                    }
-
-                }, czasPotwora(5000));
-
-            }, czasZombie);
-        }
-
-
-        function zamknijLeweDrzwi() {
-
-            if (!graTrwa) return;
-
-			if (document.getElementById("leweDrzwi")
-                .classList.contains("pajeczyna")) return;
-
-			const drzwi = document.getElementById("leweDrzwi");
-
-            if (drzwi.classList.contains("zamkniete")) return;
-            if (!zuzyjBaterie(0.5)) return;
-
-            document
-                .getElementById("leweDrzwi")
-                .classList.add("zamkniete");
-
-            if (zombieAktywny) {
-
-                clearTimeout(zombieAttackTimer);
-
-                zombieAktywny = false;
-
-                document.getElementById("zombie").style.display = "none";
-
-                ustawZombie();
-            }
-
-            if (endermanAktywny && endermanStrona === "lewe") {
-
-                clearTimeout(endermanAttackTimer);
-
-                endermanAktywny = false;
-                endermanStrona = null;
-
-                document.getElementById("endermanLewy").style.display = "none";
-
-                ustawEnderman();
-            }
-
-
-            document.getElementById("komunikat").textContent = "";
-
-            setTimeout(function() {
-
-                if (!graTrwa) return;
-				
-                document
-                    .getElementById("leweDrzwi")
-                    .classList.remove("zamkniete");
-
-            }, 500);
-        }
-
-        function ustawSkeleton() {
-
-            if (!graTrwa) return;
-
-            skeletonAktywny = false;
-            document.getElementById("skeleton").style.display = "none";
-
-            let czasSkeleton = czasPotwora(Math.random() * 7000 + 5500);
-
-            skeletonSpawnTimer = setTimeout(function() {
-
-                if (!graTrwa) return;
-
-                
-                if (document.getElementById("praweDrzwi").classList.contains("zamkniete")) {
-                    ustawSkeleton();
-                    return;
-                }
-                skeletonAktywny = true;
-
-                document.getElementById("skeleton").style.display = "block";
-
-                document.getElementById("komunikat").textContent =
-                    "SKELETON! Close Right Door!";
-
-                skeletonAttackTimer = setTimeout(function() {
-
-                    if (graTrwa && skeletonAktywny) {
-                        przegrana("Skeleton");
-                    }
-
-                }, czasPotwora(4000));
-
-            }, czasSkeleton);
-        }
-		
-		function ustawSlime() {
-
-            if (!graTrwa || aktualnaNoc < 2) return;
-			
-            slimeAktywny = false;
-            document.getElementById("slime").style.display = "none";
-
-            let czasSlime = czasPotwora(Math.random() * 9000 + 7200);
-
-            slimeSpawnTimer = setTimeout(function() {
-
-                if (!graTrwa || aktualnaNoc < 2) return;
-
-                
-                if (document.getElementById("vent").classList.contains("zamkniety")) {
-                    ustawSlime();
-                    return;
-                }
-                slimeAktywny = true;
-
-                document.getElementById("slime").style.display = "block";
-
-                document.getElementById("komunikat").textContent =
-                    "SLIME! Close Vent!";
-
-                slimeAttackTimer = setTimeout(function() {
-
-                    if (graTrwa && slimeAktywny) {
-                        przegrana("Slime");
-                    }
-
-                }, czasPotwora(6400));
-
-            }, czasSlime);
-        }
-
-        function ustawEnderman() {
-            if (!graTrwa || aktualnaNoc < 3) return;
-
-            endermanAktywny = false;
-            endermanStrona = null;
-
-            document.getElementById("endermanLewy").style.display = "none";
-            document.getElementById("endermanPrawy").style.display = "none";
-
-            let czasEndermana = czasPotwora(Math.random() * 3000 + 1800);
-
-            endermanSpawnTimer = setTimeout(function () {
-                if (!graTrwa || aktualnaNoc < 3) return;
-
-                const strona = Math.random() < 0.5 ? "lewe" : "prawe";
-
-                const wybraneDrzwi = strona === "lewe"
-                    ? document.getElementById("leweDrzwi")
-                    : document.getElementById("praweDrzwi");
-
-                if (wybraneDrzwi.classList.contains("zamkniete")) {
-                    ustawEnderman();
-                    return;
-                }
-
-                endermanStrona = strona;
-                endermanAktywny = true;
-
-                if (endermanStrona === "lewe") {
-                    document.getElementById("endermanLewy").style.display = "block";
-                } else {
-                    document.getElementById("endermanPrawy").style.display = "block";
-                }
-
-                document.getElementById("komunikat").textContent =
-                    "ENDERMAN! Close Door!";
-
-                endermanAttackTimer = setTimeout(function () {
-                    if (graTrwa && endermanAktywny) {
-                        przegrana("Enderman");
-                    }
-                }, czasPotwora(2600));
-
-            }, czasEndermana);
-        }
-		
-		function ustawCreacing() {
-            if (!graTrwa || aktualnaNoc < 4) return;
-
-            creacingSpawnTimer = setTimeout(function() {
-                if (!graTrwa) return;
-
-                creacingAktywny = true;
-
-                document.getElementById("creacing").style.display = "block";
-
-                document.getElementById("komunikat").innerText =
-                    "CREACING! USE FLASH!";
-
-                creacingAttackTimer = setTimeout(function() {
-                    if (creacingAktywny) {
-                        przegrana("Creacing");
-                    }
-                }, 3000);
-
-            }, 5000);
-        }
-		
-		function ustawSpider() {
-            if (!graTrwa || aktualnaNoc < 5) return;
-
-            spiderSpawnTimer = setTimeout(function() {
-                if (!graTrwa) return;
-
-                spiderAktywny = true;
-
-                const miejsca = [
-                    "leweDrzwi",
-                    "praweDrzwi",
-                    "vent"
-                ];
-
-                spiderMiejsce = miejsca[
-                    Math.floor(Math.random() * miejsca.length)
-                ];
-
-                document.getElementById("spider").style.display = "block";
-
-                document.getElementById(spiderMiejsce)
-                    .classList.add("pajeczyna");
-
-                document.getElementById("komunikat").textContent =
-                    "SPIDER! USE FLASH!";
-
-                spiderWebTimer = setTimeout(function() {
-                    if (spiderAktywny) {
-                        document.getElementById(spiderMiejsce)
-                            .classList.remove("pajeczyna");
-                    }
-                }, 4000);
-
-                spiderAttackTimer = setTimeout(function() {
-                    if (spiderAktywny) {
-                        przegrana("Spider");
-                    }
-                }, 5000);
-
-            }, Math.random() * 5000 + 10000);
-        }
-
-		function ustawPhantom() {
-            if (!graTrwa || aktualnaNoc < 6) return;
-
-            phantomSpawnTimer = setTimeout(function() {
-                if (!graTrwa) return;
-
-                phantomAktywny = true;
-
-                document.getElementById("phantom").style.display = "block";
-                document.getElementById("komunikat").textContent =
-                    "PHANTOM! PRESS E!";
-
-                phantomAttackTimer = setTimeout(function() {
-                    if (phantomAktywny) {
-                        przegrana("Phantom");
-                    }
-                }, 3000);
-
-            }, Math.random() * 1500 + 8500);
-        }
-
-
-        function zamknijPraweDrzwi() {
-
-            if (!graTrwa) return;
-			
-			if (document.getElementById("praweDrzwi")
-                .classList.contains("pajeczyna")) return;
-
-            const drzwi = document.getElementById("praweDrzwi");
-
-            if (drzwi.classList.contains("zamkniete")) return;
-            if (!zuzyjBaterie(0.5)) return;
-
-            document
-                .getElementById("praweDrzwi")
-                .classList.add("zamkniete");
-
-            if (skeletonAktywny) {
-
-                clearTimeout(skeletonAttackTimer);
-
-                skeletonAktywny = false;
-
-                document.getElementById("skeleton").style.display = "none";
-
-                ustawSkeleton();
-            }
-
-            if (endermanAktywny && endermanStrona === "prawe") {
-
-                clearTimeout(endermanAttackTimer);
-
-                endermanAktywny = false;
-                endermanStrona = null;
-
-                document.getElementById("endermanPrawy").style.display = "none";
-
-                ustawEnderman();
-            }
-
-
-            document.getElementById("komunikat").textContent = "";
-
-            setTimeout(function() {
-
-                if (!graTrwa) return;
-				
-                document
-                    .getElementById("praweDrzwi")
-                    .classList.remove("zamkniete");
-
-            }, 500);
-        }
-		
-		function zamknijVent() {
-            if (!graTrwa) return;
-
-			if (document.getElementById("vent")
-                .classList.contains("pajeczyna")) return;
-
-            const vent = document.getElementById("vent");
-            if (vent.classList.contains("zamkniety")) return;
-            if (!zuzyjBaterie(0.7)) return;
-
-            vent.classList.add("zamkniety");
-            clearTimeout(slimeSpawnTimer);
-
-            if (slimeAktywny) {
-                clearTimeout(slimeAttackTimer);
-                slimeAktywny = false;
-                document.getElementById("slime").style.display = "none";
-                document.getElementById("komunikat").textContent = "";
-            }
-
-            setTimeout(function() {
-                if (!graTrwa) return;
-
-                vent.classList.remove("zamkniety");
-                ustawSlime();
-            }, 1000);
-        }
-
-        function zrobBlysk() {
-            if (!graTrwa || !flashGotowy) return false;
-
-            if (!zuzyjBaterie(1.5)) return false;
-
-            flashGotowy = false;
-
-            const flash = document.getElementById("flash");
-            const licznik = document.getElementById("flashCooldown");
-
-            flash.classList.remove("aktywny");
-            void flash.offsetWidth;
-            flash.classList.add("aktywny");
-
-            let pozostalo = 2;
-
-            licznik.textContent = "FLASH: " + pozostalo;
-            licznik.classList.add("cooldown");
-
-            if (flashCooldownTimer) {
-                clearInterval(flashCooldownTimer);
-            }
-
-            flashCooldownTimer = setInterval(function() {
-            pozostalo--;
-
-                if (pozostalo > 0) {
-                    licznik.textContent = "FLASH: " + pozostalo;
-                } else {
-                    clearInterval(flashCooldownTimer);
-                    flashCooldownTimer = null;
-
-                    flashGotowy = true;
-                    licznik.textContent = "FLASH: READY";
-                    licznik.classList.remove("cooldown");
-                }
-            }, 1000);
-
-            return true;
-        }
-
-		function blyskPhantom() {
-            if (!graTrwa || !phantomAktywny) return;
-
-            const flash = document.getElementById("flash");
-
-            flash.classList.remove("aktywny");
-            flash.style.animation = "none";
-            void flash.offsetWidth;
-            flash.style.animation = "blysk 0.25s ease-out forwards";
-
-            flash.addEventListener("animationend", function przywrocFlash() {
-                flash.style.animation = "";
-                flash.removeEventListener("animationend", przywrocFlash);
-            });
-
-            pokonajPhantom();
-        }
-
-		function zuzyjBaterie(ile) {
-            if (bateria < ile) return false;
-
-            bateria = Math.max(0, bateria - ile);
-
-            document.getElementById("bateriaTekst").textContent =
-                bateria.toFixed(1) + "%";
-
-            document.getElementById("bateriaPasek").style.width =
-                bateria + "%";
-
-            if (bateria <= 20) {
-                document.getElementById("bateriaPasek").style.background = "red";
-            } else if (bateria <= 50) {
-                document.getElementById("bateriaPasek").style.background = "orange";
-            } else {
-                document.getElementById("bateriaPasek").style.background = "limegreen";
-            }
-
-            return true;
-        }
-		
-		function pokonajSpidera() {
-            if (!spiderAktywny) return;
-
-            clearTimeout(spiderAttackTimer);
-            clearTimeout(spiderWebTimer);
-
-            spiderAktywny = false;
-
-            document.getElementById("spider").style.display = "none";
-
-            if (spiderMiejsce) {
-                document.getElementById(spiderMiejsce)
-                    .classList.remove("pajeczyna");
-            }
-
-            spiderMiejsce = null;
-
-            document.getElementById("komunikat").textContent = "";
-
-            ustawSpider();
-        }
-
-		function pokonajPhantom() {
-            if (!phantomAktywny) return;
-
-            clearTimeout(phantomAttackTimer);
-            phantomAktywny = false;
-
-            document.getElementById("phantom").style.display = "none";
-            document.getElementById("komunikat").textContent = "";
-
-            ustawPhantom();
-        }
-
-        function przegrana(przeciwnik) {
-
-            if (!graTrwa) return;
-
-            graTrwa = false;
-
-            wyczyscTimery();
-
-            alert("You lost, he killed you: " + przeciwnik);
-
-            document.getElementById("gra").style.display = "none";
-            document.getElementById("menu").style.display = "flex";
-        }
-
-		function zamknijWygrana() {
-            document.getElementById("wygranaOkno").style.display = "none";
-            document.getElementById("menu").style.display = "flex";
-        }
-
-        function zakonczNight() {
-
-            graTrwa = false;
-
-            wyczyscTimery();
-
-            if (aktualnaNoc === 1) {
-                document.getElementById("night2Button").style.display = "block";
-            }
-
-			if (aktualnaNoc === 2) {
-                document.getElementById("night3Button").style.display = "block";
-            }
-
-			if (aktualnaNoc === 3) {
-                document.getElementById("night4Button").style.display = "block";
-            }
-
-			if (aktualnaNoc === 4) {
-                document.getElementById("night5Button").style.display = "block";
-            }
-
-			if (aktualnaNoc === 5) {
-                document.getElementById("night6Button").style.display = "block";
-            }
-
-            document.getElementById("gra").style.display = "none";
-            document.getElementById("wygranaOkno").style.display = "block";
-
-            document.querySelector("#wygranaOkno p").textContent =
-                "Won Night " + aktualnaNoc + "!";
-
-            if (aktualnaNoc + 1 > odblokowanaNoc) {
-                odblokowanaNoc = aktualnaNoc + 1;
-                localStorage.setItem("odblokowanaNoc", odblokowanaNoc);
-            }
-        }
-
-        function wyczyscTimery() {
-            clearTimeout(zombieSpawnTimer);
-            clearTimeout(skeletonSpawnTimer);
-			clearTimeout(slimeSpawnTimer);
-            clearTimeout(zombieAttackTimer);
-            clearTimeout(skeletonAttackTimer);
-			clearTimeout(slimeAttackTimer);
-			clearTimeout(endermanSpawnTimer);
-            clearTimeout(endermanAttackTimer);
-			clearTimeout(creacingSpawnTimer);
-            clearTimeout(creacingAttackTimer);
-			clearTimeout(spiderSpawnTimer);
-            clearTimeout(spiderAttackTimer);
-            clearTimeout(spiderWebTimer);
-			clearTimeout(phantomSpawnTimer);
-            clearTimeout(phantomAttackTimer);
-            clearInterval(gameTimer);
-            if (flashCooldownTimer !== null) {
-                clearInterval(flashCooldownTimer);
-                flashCooldownTimer = null;
-            }
-        }
-
-		document.addEventListener("keydown", function(event) {
-            if (!graTrwa || event.repeat) return;
-
-            if (event.key.toLowerCase() === "a") {
-                zamknijLeweDrzwi();
-            }
-
-            if (event.key.toLowerCase() === "d") {
-                zamknijPraweDrzwi();
-            }
-
-            if (event.key.toLowerCase() === "s") {
-                zamknijVent();
-            }
-			
-			if (event.key.toLowerCase() === "f") {
-                if (!zrobBlysk()) return;
-
-                if (creacingAktywny) {
-                    clearTimeout(creacingAttackTimer);
-
-                    creacingAktywny = false;
-
-                    document.getElementById("creacing").style.display = "none";
-
-                    ustawCreacing();
-                }
-
-                if (spiderAktywny) {
-                    pokonajSpidera();
-                }
-            }
-
-			if (event.key.toLowerCase() === "e" && phantomAktywny) {
-                blyskPhantom();
-            }
-        });
-
-    </script>
-
-</body>
-</html>
+<html lang="pl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven Hours In Minecraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07060a;--ln:#3a2f45;--rs:#e0301e;--em:#ff9a2e;--au:#f2c230;--tx:#ebe5d6;--mu:#9a90a6;--f:'Atkinson Hyperlegible',Arial,sans-serif;--t:'Pixelify Sans','Courier New',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--tx);font-family:var(--f);overflow:hidden;height:100vh;display:flex;align-items:center;justify-content:center}
+canvas#c{width:100vw;height:56.25vw;max-height:100vh;max-width:177.7vh;image-rendering:pixelated;display:block}
+#ov{position:fixed;inset:0;overflow:auto;display:flex;background:radial-gradient(ellipse 80% 50% at 50% 118%,#6a1409 0,transparent 70%),radial-gradient(ellipse at 50% -10%,#241236 0,var(--bg) 70%)}
+#ov::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 48px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 96px);pointer-events:none}
+#ov::after{content:"";position:fixed;inset:0;box-shadow:inset 0 0 220px #000;pointer-events:none}
+#mn{margin:auto;width:min(1000px,100%);padding:32px 24px;position:relative;z-index:1}
+.ey{position:fixed;width:10px;height:6px;background:var(--rs);box-shadow:0 0 10px 3px var(--rs),30px 0 0 var(--rs),30px 0 10px 3px var(--rs);opacity:0;animation:bl 9s infinite;pointer-events:none}
+@keyframes bl{0%,100%{opacity:0}10%,32%{opacity:.85}36%{opacity:0}}
+.tt{font:700 clamp(40px,8vw,92px)/.92 var(--t);margin:0;color:#ff4a2e;letter-spacing:2px;text-shadow:0 4px 0 #6b0f06,0 8px 0 #2b0503,0 0 44px rgba(255,60,30,.55);animation:fl 6s infinite}
+.tt.sm{font-size:clamp(34px,5.5vw,58px)}.tt.ok{color:#7be04a;text-shadow:0 4px 0 #2a6a14,0 8px 0 #0f2a08,0 0 44px rgba(90,255,60,.45);animation:none}
+@keyframes fl{0%,92%,98%,100%{opacity:1}93%{opacity:.45}95%{opacity:1}96%{opacity:.6}}
+.sub{color:var(--mu);font-size:20px;line-height:1.4;margin:12px 0 26px;max-width:44ch}
+.mm{display:flex;align-items:center;gap:40px;min-height:calc(100vh - 64px)}.lf{flex:1;min-width:0}
+.hero{width:min(34vw,340px);height:min(34vw,340px);image-rendering:pixelated;filter:drop-shadow(0 0 36px #f22);animation:bob 4s ease-in-out infinite}
+.hero.sm{width:200px;height:200px}
+@keyframes bob{50%{transform:translateY(-14px)}}
+.bt{display:block;width:100%;max-width:340px;margin:0 0 10px;padding:13px 18px 11px;text-align:left;font:600 20px var(--f);color:var(--tx);background:linear-gradient(#3b3544,#27222e);border:0;border-top:3px solid #5b5367;border-left:3px solid #4a4256;border-right:3px solid #15111b;border-bottom:5px solid #0c0a10;cursor:pointer;text-shadow:2px 2px #0008;transition:transform .12s,background .12s}
+.bt:hover:not(:disabled),.bt:focus-visible{background:linear-gradient(#a8281a,#6e140b);border-top-color:#e8604a;border-left-color:#c84030;border-right-color:#3a0905;border-bottom-color:#2a0603;box-shadow:0 0 26px rgba(224,48,30,.45);transform:translateX(6px);outline:0}
+.bt:disabled{opacity:.4;cursor:not-allowed}
+.bt.pr{background:linear-gradient(#c8321f,#8a1a0e);border-top-color:#ff7a5a;border-left-color:#e0503a}
+.bt.go{background:linear-gradient(#e0a418,#9a6a08);color:#1a1004;text-shadow:none;border-top-color:#ffd860;border-left-color:#f2c230}
+.s{color:var(--mu);font-size:15px;margin-top:18px}
+.pn{background:rgba(21,17,27,.88);border:2px solid var(--ln);box-shadow:0 0 0 2px #000,0 20px 60px #000a;padding:18px 22px}
+.pn p{margin:0 0 12px;font-size:18px;line-height:1.45}.pn p:last-child{margin:0}
+kbd{display:inline-block;min-width:28px;margin:0 4px 0 0;padding:1px 8px;background:#2c2635;border:2px solid #000;border-bottom-width:4px;color:var(--au);font:600 16px var(--f);text-align:center}
+.gn{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:24px 0 18px}
+.bt.nt{max-width:none;text-align:center;font-size:16px;padding:14px 10px 12px}.bt.nt b{display:block;font-size:46px;line-height:1.1;color:var(--em)}
+.bt.nt.cu{grid-column:1/-1;border-top-color:var(--au)}.bt.nt.cu b{color:var(--au)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:20px}.hd .sub{margin-bottom:0}
+.st{min-width:250px}.rc{display:flex;justify-content:space-between;gap:12px;font-size:16px;color:var(--mu);margin-bottom:6px}.rc b{color:var(--tx)}
+.thr{height:14px;background:#07060a;border:2px solid #000;margin-top:8px}.thr i{display:block;height:100%;width:0;transition:width .15s}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
+.cd{--l:0;--c:hsl(calc(125 - var(--l)*6.25) 85% 52%);display:grid;grid-template-columns:64px 1fr auto;gap:6px 12px;align-items:center;padding:12px;background:linear-gradient(135deg,#1c1724,#120f18);border:2px solid #2b2434;border-color:color-mix(in srgb,var(--c) calc(var(--l)*4.5%),#2b2434);box-shadow:inset 0 0 calc(var(--l)*1.6px) color-mix(in srgb,var(--c) 45%,transparent)}
+.cd:has(input[value="20"]){animation:pl 1.6s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:inset 0 0 34px rgba(255,40,20,.5),0 0 18px rgba(255,40,20,.35)}}
+.ic{width:64px;height:64px;grid-row:1/3;image-rendering:pixelated;opacity:calc(.3 + var(--l)*.06);filter:drop-shadow(0 0 calc(var(--l)*.5px) var(--c))}
+.nm{font:700 20px var(--f)}.tg{font-size:15px;color:var(--mu)}.lv{font:700 34px var(--f);color:var(--c);text-shadow:0 0 14px var(--c);min-width:42px;text-align:right}
+.cd input{grid-column:2/4}
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;background:transparent;width:100%;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,var(--c) calc(var(--l)*5%),#07060a 0);border:2px solid #000}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;margin-top:-9px;background:#ebe5d6;border:2px solid #000;box-shadow:0 0 10px var(--c)}
+input[type=range]::-moz-range-track{height:8px;background:#07060a;border:2px solid #000}
+input[type=range]::-moz-range-progress{height:8px;background:var(--c)}
+input[type=range]::-moz-range-thumb{width:12px;height:20px;border-radius:0;background:#ebe5d6;border:2px solid #000}
+.bar{display:flex;flex-wrap:wrap;gap:10px;position:sticky;bottom:0;margin-top:18px;padding:16px 0 4px;background:linear-gradient(transparent,var(--bg) 35%)}
+.bar .bt{width:auto;max-width:none;margin:0}
+.mc{display:grid;grid-template-columns:64px 1fr;gap:2px 14px;padding:12px;background:#17121d;border:2px solid var(--ln)}.mc .ic{grid-row:1/4;opacity:1}.mc p{margin:0;font-size:17px;line-height:1.4;color:#cfc8d8}
+@media(max-width:760px){.hero{display:none}.mm{min-height:0}.bt{max-width:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<canvas id="c" width="960" height="540"></canvas>
+<div id="ov"><i class="ey" style="left:7%;top:24%"></i><i class="ey" style="left:82%;top:16%;animation-delay:3s"></i><i class="ey" style="left:18%;top:78%;animation-delay:6s"></i><i class="ey" style="left:70%;top:84%;animation-delay:1.5s"></i><div id="mn"></div></div>
+<script>
+const cv=document.getElementById('c'),X=cv.getContext('2d'),W=960,H=540,$=id=>document.getElementById(id);
+let unlocked=+localStorage.getItem('odblokowanaNoc')||1,best=+localStorage.getItem('shBest')||0;
+/* ---------- AUDIO ---------- */
+let AC,drone;
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume()}
+function beep(f,d,t='square',v=.08,s=0){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;if(s)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+s),AC.currentTime+d);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+function noise(d,v=.2){if(!AC)return;const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=v;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()}
+function startDrone(){stopDrone();if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=42;g.gain.value=.025;o.connect(g);g.connect(AC.destination);o.start();drone=o}
+function stopDrone(){try{drone&&drone.stop()}catch(e){}drone=null}
+/* ---------- SPRITES ---------- */
+const SP={
+zombie:{p:{g:'#5aa04a',d:'#3a6f30',k:'#111',b:'#2e5fb0',s:'#1e3f80'},r:['gggggggg','gggggggg','gkkggkkg','gggddggg','bbbbbbbb','gbbbbbbg','gbbbbbbg','ssbbbbss']},
+skeleton:{p:{w:'#ddd',g:'#888',k:'#111'},r:['wwwwwwww','wkkwwkkw','wwwggwww','.wggggw.','gwwwwwwg','.gwwwwg.','gwwwwwwg','.g.ww.g.']},
+slime:{p:{g:'#6fe05a',d:'#3fa63a',k:'#143a14'},r:['........','.gggggg.','gggggggg','gkkggkkg','gkkggkkg','gggddggg','gggggggg','.dddddd.']},
+magmacube:{p:{r:'#c03a10',o:'#ff8a1a',y:'#ffd23a',k:'#2a0d05'},r:['........','.rrrrrr.','rooorooo','ryyrryyr','rkkrrkkr','rrrooorr','rooorooo','.kkkkkk.']},
+enderman:{p:{k:'#141414',p:'#e040fb',g:'#2a2a2a'},r:['kkkkkkkk','kppkkppk','kkkkkkkk','.gkkkkg.','.gkkkkg.','..gkkg..','..gkkg..','..k..k..']},
+creeper:{p:{g:'#4cb43c',d:'#2e7a26',k:'#000'},r:['gdggggdg','gkkggkkg','gkkggkkg','gggkkggg','ggkkkkgg','ggkddkgg','gggggggg','dg.gg.gd']},
+spider:{p:{k:'#1a1a1a',r:'#f22',g:'#333'},r:['k..kk..k','.k.kk.k.','..kkkk..','kkrkkrkk','kkkkkkkk','..kkkk..','.k.kk.k.','k..kk..k']},
+piglin:{p:{p:'#e89a9a',d:'#b06060',g:'#f2c230',k:'#111',t:'#f5f0d0'},r:['pppppppp','dpkppkpd','dppppppd','ppddddpp','pptddtpp','gggggggg','pgggggpp','pp.pp.pp']},
+creaking:{p:{w:'#4a3a30',d:'#2e231c',o:'#ff7a1a',g:'#6a5a4a'},r:['dwwwwwwd','wwwwwwww','wooggoow','wwwddwww','wgwwwwgw','dwwwwwwd','wwgwwgww','dw.ww.wd']},
+phantom:{p:{b:'#3a5a8a',c:'#6fe0c0',w:'#9bd'},r:['b......b','bb.bb.bb','bbbbbbbb','bcbbbbcb','wbbbbbbw','bbbbbbbb','.bbbbbb.','..b..b..']}};
+const IMG={};for(const k in SP){const i=new Image();i.onload=()=>{IMG[k]=i;paint()};const al=[k[0].toUpperCase()+k.slice(1)+'.png'];if(k=='magmacube')al.push('MagmaCube.png');i.n=0;i.onerror=()=>{if(i.n<al.length)i.src=al[i.n++]};i.src=k+'.png'}
+function spr(k,x,y,w,a=1,glow){X.save();X.globalAlpha=a;if(glow){X.shadowColor=glow;X.shadowBlur=30}
+if(IMG[k]){X.imageSmoothingEnabled=false;X.drawImage(IMG[k],x-w/2,y-w,w,w)}else{const d=SP[k],c=w/8;d.r.forEach((r,j)=>{for(let i=0;i<8;i++){const ch=r[i];if(ch!='.'){X.fillStyle=d.p[ch];X.fillRect(Math.round(x-w/2+i*c),Math.round(y-w+j*c),Math.ceil(c),Math.ceil(c))}}})}X.restore()}
+/* ---------- BACKGROUND ---------- */
+const BG=document.createElement('canvas');BG.width=W;BG.height=H;
+(function(){const b=BG.getContext('2d'),R=Math.random;b.fillStyle='#1b1b21';b.fillRect(0,0,W,H);
+for(let y=0;y<470;y+=30)for(let x=-((y/30)%2)*30;x<W;x+=60){const v=32+R()*20|0;b.fillStyle=`rgb(${v},${v},${v+8})`;b.fillRect(x+1,y+1,58,28);b.fillStyle='rgba(255,255,255,.07)';b.fillRect(x+1,y+1,58,2);b.fillRect(x+1,y+1,2,28);b.fillStyle='rgba(0,0,0,.35)';b.fillRect(x+1,y+27,58,2);b.fillRect(x+57,y+1,2,28);
+if(R()<.16){b.fillStyle='rgba(50,90,40,.45)';b.fillRect(x+4,y+4,16+R()*20,8)}if(R()<.06){b.fillStyle='rgba(0,0,0,.4)';b.fillRect(x+10,y+8,2,14);b.fillRect(x+12,y+18,6,2)}}
+[[30,110,200,360],[730,110,200,360],[400,408,160,100],[395,88,170,56]].forEach(q=>{b.fillStyle='rgba(0,0,0,.55)';b.fillRect(q[0]-16,q[1]-16,q[2]+32,q[3]+32)});
+const sq=(x,y)=>{b.fillStyle=R()<.12?'#5a22a0':R()<.5?'#150f22':'#0d0916';b.fillRect(x,y,12,12);b.fillStyle='rgba(255,255,255,.05)';b.fillRect(x,y,12,1)};
+for(let x=250;x<710;x+=12)for(const y of[64,466])sq(x,y);for(let y=64;y<478;y+=12)for(const x of[250,698])sq(x,y);
+const ig=b.createLinearGradient(0,76,0,466);ig.addColorStop(0,'#06040a');ig.addColorStop(1,'#140e1c');b.fillStyle=ig;b.fillRect(262,76,436,390);
+const bm=b.createLinearGradient(0,0,0,56);bm.addColorStop(0,'#1a0f08');bm.addColorStop(1,'#3a2414');b.fillStyle=bm;b.fillRect(0,0,W,56);
+for(let x=0;x<W;x+=120){b.fillStyle='#2a1a0e';b.fillRect(x,0,16,56);b.fillStyle='rgba(255,200,120,.08)';b.fillRect(x,0,3,56)}
+b.fillStyle='rgba(0,0,0,.55)';b.fillRect(0,56,W,10);
+b.shadowColor='#f22';b.shadowBlur=8;b.fillStyle='#8a1208';b.fillRect(0,76,246,3);b.fillRect(714,76,246,3);for(let x=24;x<246;x+=48){b.fillStyle='#e0301e';b.fillRect(x,74,6,7);b.fillRect(W-x-6,74,6,7)}b.shadowBlur=0;
+const g=b.createLinearGradient(0,470,0,H);g.addColorStop(0,'#2b1b0f');g.addColorStop(1,'#0c0704');b.fillStyle=g;b.fillRect(0,470,W,70);b.fillStyle='#120b06';b.fillRect(0,466,W,6);
+for(let y=474,i=0;y<H;y+=14+i*3,i++){b.fillStyle='rgba(0,0,0,.5)';b.fillRect(0,y,W,2);for(let x=((i*97)%160)-160;x<W;x+=160){b.fillStyle='rgba(0,0,0,.45)';b.fillRect(x,y,2,14+i*3)}}
+for(let i=0;i<24;i++){b.fillStyle='rgba(0,0,0,.35)';b.fillRect(R()*W,478+R()*58,30+R()*60,3)}})();
+const SCN=document.createElement('canvas');SCN.width=4;SCN.height=4;{const q=SCN.getContext('2d');q.fillStyle='rgba(0,0,0,.2)';q.fillRect(0,0,4,1)}
+const SCP=X.createPattern(SCN,'repeat'),DK=document.createElement('canvas'),FN='Atkinson Hyperlegible, Arial, sans-serif';DK.width=W;DK.height=H;const DKX=DK.getContext('2d');
+/* ---------- STATE ---------- */
+const DEF=[
+{k:'zombie',n:'Zombie',s:'L',a:5,min:1,cd:[5,12],d:'Wchodzi lewymi drzwiami. Zamknij je (A).'},
+{k:'skeleton',n:'Skeleton',s:'R',a:4,min:1,cd:[5.5,12],d:'Wchodzi prawymi drzwiami. Zamknij je (D).'},
+{k:'slime',n:'Slime',s:'V',a:6,min:2,cd:[7,15],d:'Wpełza dolnym szybem wentylacyjnym. Zamknij go (S).'},
+{k:'magmacube',n:'MagmaCube',s:'U',a:6,min:3,cd:[7,15],d:'Działa jak Slime, ale wpełza górnym szybem. Zamknij go (W).'},
+{k:'enderman',n:'Enderman',s:'LR',a:2.6,min:3,cd:[4,9],d:'Teleportuje się do losowych drzwi. Bardzo szybki!'},
+{k:'creeper',n:'Creeper',s:'M',a:3.2,min:4,cd:[9,18],f:'F',d:'Pojawia się na środku. Oślep go latarką (F).'},
+{k:'spider',n:'Spider',s:'W',a:6,min:5,cd:[11,20],f:'F',d:'Oplata lewe lub prawe drzwi pajęczyną (wentylacji nie blokuje) - nie zamkniesz ich. Usuń latarką (F).'},
+{k:'piglin',n:'Piglin',s:'B',a:3.6,min:8,cd:[10,18],f:'SP',d:'Tylko Custom Night. Nienawidzi braku złota - załóż złotą maskę (SPACJA). Maska nie blokuje innych akcji (drzwi, latarka i wstrząs działają normalnie), ale zużywa prąd.'},
+{k:'creaking',n:'Creaking',s:'C',a:5.5,min:8,cd:[8,16],f:'CK',d:'Pojawia się w losowym miejscu ekranu, często ukryty w mroku (zdradzają go pomarańczowe oczy). Tylko Custom Night. Na poziomie 20 masz 5-6 s, na niższych więcej czasu.'},
+{k:'phantom',n:'Phantom',s:'P',a:3,min:6,cd:[8,12],f:'E',d:'Nurkuje z góry. Odeprzyj go wstrząsem (E).'}];
+const NAMES={L:'LEWE DRZWI',R:'PRAWE DRZWI',V:'WENTYLACJA',U:'GÓRNY SZYB'};
+let night=1,run=false,paused=0,mobs=[],dr,power,hour,tHour,tt,flashCD,flashA,shockA,shake,msg,msgT,totems,dead,scare,keys={},web,parts=[],wake=0,gameT=0,flick=1;
+const HOUR=26,rnd=(a,b)=>a+Math.random()*(b-a);
+let b2=+localStorage.getItem('shB2020')||0,newRec=0,lastT=0;
+function all20(){return night==7&&CUST&&DEF.every(d=>CUST[d.k]==20)}
+function rec(t){lastT=t;newRec=0;if(all20()&&t>b2){b2=t;newRec=1;localStorage.setItem('shB2020',b2)}}
+let mask=0,CUST=null,CL={};DEF.forEach(d=>CL[d.k]=d.min<3?5:0);
+function start(n,c){if(c)CUST=c;if(n<7)CUST=null;if(n==7&&!Object.values(CUST||{}).some(v=>v>0))return;au();night=n;$('ov').style.display='none';run=true;dead=0;scare=null;
+dr={L:{c:0,w:0},R:{c:0,w:0},V:{c:0,w:0},U:{c:0,w:0}};power=100;hour=0;tHour=0;flashCD=0;flashA=0;shockA=0;shake=0;web=null;msg='';msgT=0;gameT=0;
+totems=n<3?2:1;keys={};mask=0;const ag=1+(n-1)*.28;
+mobs=n==7?DEF.filter(d=>CUST[d.k]>0).map(d=>{const a=.35+CUST[d.k]*.16;return{d,st:0,t:rnd(...d.cd)/a+4,side:d.s,ag:a,hit:0,lvl:CUST[d.k]}}):DEF.filter(d=>d.min<=n).map(d=>({d,st:0,t:rnd(...d.cd)/ag+4,side:d.s,ag,hit:0}));
+parts=[];for(let i=0;i<40;i++)parts.push({x:Math.random()*W,y:Math.random()*H,v:rnd(8,25),s:rnd(1,3)});
+startDrone();try{const m=new Audio(n+'.mp3');m.volume=.5;m.play().catch(()=>{});window._m=m}catch(e){}}
+function say(t,s=3){msg=t;msgT=s}
+function closed(s){return dr[s].c>.85}
+function retreat(m,long){m.st=0;m.t=rnd(...m.d.cd)/m.ag*(long?1.8:1);if(m.d.k=='spider'&&web){web=null}m.side=m.d.s}
+function tick(dt){if(!run||scare)return;gameT+=dt;tHour+=dt;flick=Math.random()<.04?rnd(.5,.9):1;
+if(tHour>=HOUR){tHour=0;hour++;beep(660,.3,'sine',.1);if(hour>=6)return win()}
+let use=0;for(const s of['L','R','V','U']){const d=dr[s];d.w=power>0&&!(web&&web.s==s)&&(keys[s]||d.ptr)?1:0;d.c+=(d.w-d.c)*Math.min(1,dt*14);if(d.w)use++}
+power=Math.max(0,power-dt*.5*(night==7?2/3:1)*(.11+night*.02+use*.3+mask*.3+(flashA>.3?.1:0)));
+flashCD=Math.max(0,flashCD-dt);flashA=Math.max(0,flashA-dt*.8);shockA=Math.max(0,shockA-dt*3);shake=Math.max(0,shake-dt*3);msgT-=dt;wake+=dt;
+for(const m of mobs){const d=m.d,f=d.f;
+if(m.st==0){m.t-=dt;if(m.t<=0){if(d.k=='creaking'){m.st=3;m.t=rnd(5,6)*(1+(20-(m.lvl||20))*.05);m.px=rnd(70,890);m.py=rnd(150,440);m.hid=Math.random()<.5;beep(130,.25,'sawtooth',.12,-50);setTimeout(()=>beep(100,.25,'sawtooth',.12,-40),180);say('SKRZYP... Kliknij Creaking!',2);continue}let s=d.s=='VU'?'VU'[Math.random()*2|0]:d.s=='LR'?(Math.random()<.5?'L':'R'):d.s=='W'?'LR'[Math.random()*2|0]:d.s;m.side=s;if(NAMES[s]&&closed(s)&&!f){m.t=1.2}else{m.st=1;m.t=f?1.3:rnd(1.6,3)/m.ag;if(d=='enderman'||d.k=='enderman'){m.t=.9;beep(90,.2,'sawtooth',.1,300)}else beep(70,.25,'triangle',.08,-30)}}}
+else if(m.st<3){m.t-=dt;if(m.t<=0){m.st=f||d.k=='enderman'?3:m.st+1;m.t=m.st==3?d.a/(1+night*.04):rnd(1.6,3)/m.ag;
+if(m.st==3){beep(180,.3,'sawtooth',.12,-100);say(d.k=='spider'?'SPIDER! Użyj latarki (F)':d.k=='piglin'?'PIGLIN! Załóż złotą maskę (SPACJA)':d.k=='phantom'?'PHANTOM! Wstrząs (E)':d.k=='creeper'?'CREEPER! Latarka (F)':d.n.toUpperCase()+'! Zamknij '+NAMES[m.side].toLowerCase()+'!',3);if(d.k=='spider')web={s:m.side}}}}
+else{m.t-=dt;if(f=='SP'&&mask){retreat(m);say('Piglin odpuścił - maska!',1.5);continue}if(NAMES[m.side]&&!f&&closed(m.side)){noise(.25,.15);retreat(m);if(m.d.k!='enderman')say('Odparty: '+d.n,1.5)}else if(m.t<=0)return die(m)}}}
+function die(m){if(totems>0){totems--;mobs.forEach(x=>retreat(x,1));flashA=1;shake=1;noise(.6,.3);beep(900,.5,'sine',.15);say('TOTEM OF UNDYING! Uratował Cię.',3.5);return}
+rec(gameT);scare=m;scare.t0=0;dead=1;run=false;noise(1.2,.5);beep(110,1,'sawtooth',.3,-60);stopDrone();if(window._m)_m.pause()
+const o=localStorage;setTimeout(()=>{scare=null;menu('lose',m.d.n)},1500);run=false;scareOn=1}
+let scareOn=0;
+function win(){rec(HOUR*6);run=false;stopDrone();if(window._m)_m.pause();beep(523,.4,'sine',.15);setTimeout(()=>beep(659,.4,'sine',.15),300);setTimeout(()=>beep(784,.8,'sine',.15),600);
+const sc=Math.round(power+totems*25+night*50);if(sc>best){best=sc;localStorage.setItem('shBest',best)}
+if(night+1>unlocked&&night<7){unlocked=night+1;localStorage.setItem('odblokowanaNoc',unlocked)}
+winT=0;winning=1;setTimeout(()=>{winning=0;menu('win',sc)},3500)}
+let winning=0,winT=0;
+function doMask(){if(!run)return;mask=!mask;beep(mask?500:300,.12,'triangle',.1);if(mask)say('Złota maska założona',1.2)}
+function doFlash(){if(!run||flashCD>0||power<1)return;power-=night==7?2/3:1;flashCD=2.5;flashA=1;beep(1200,.15,'square',.06,-600);
+for(const m of mobs)if(m.st==3&&m.d.f=='F'){retreat(m);say('Oślepiony: '+m.d.n,1.5);}
+if(web&&!mobs.find(m=>m.d.k=='spider'&&m.st==3))web=null}
+function doShock(){if(!run||power<.75)return;power-=night==7?.5:.75;shockA=1;noise(.2,.2);beep(300,.2,'sawtooth',.1,700);
+for(const m of mobs)if(m.st==3&&m.d.f=='E'){retreat(m);say('Phantom odparty!',1.5)}}
+/* ---------- RENDER ---------- */
+const DZ={L:{x:30,y:110,w:200,h:360},R:{x:730,y:110,w:200,h:360},V:{x:400,y:408,w:160,h:100},U:{x:395,y:88,w:170,h:56}};
+const BTN={M:{x:228,y:436,w:160,h:42},F:{x:250,y:488,w:130,h:42},E:{x:580,y:488,w:130,h:42}};
+function light(x,y,r,a){const g=X.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,`rgba(255,160,50,${a})`);g.addColorStop(1,'rgba(255,120,0,0)');X.fillStyle=g;X.fillRect(x-r,y-r,r*2,r*2)}
+function torch(x,y){X.fillStyle='#2a1a0c';X.fillRect(x-5,y+4,10,26);X.fillStyle='#6b4524';X.fillRect(x-3,y+2,6,26);X.fillStyle='#3a3a42';X.fillRect(x-9,y+22,18,5);const f=Math.sin(gameT*14+x)*2;X.fillStyle='#ff6a10';X.fillRect(x-6,y-12+f/2,12,16);X.fillStyle='#ffb02a';X.fillRect(x-4,y-9+f,8,12);X.fillStyle='#fff3a0';X.fillRect(x-2,y-5,4,7)}
+function drawDoor(s){const v=s=='V'||s=='U',z=DZ[s],d=dr[s],on=power>0;X.save();
+{const g=X.createLinearGradient(0,z.y,0,z.y+z.h);g.addColorStop(0,'#020203');g.addColorStop(1,v?'#0a0a10':'#1a0e10');X.fillStyle=g;X.fillRect(z.x,z.y,z.w,z.h)}
+const arr=mobs.filter(m=>m.side==s&&m.st>0&&NAMES[s]&&!m.d.f);arr.forEach((m,i)=>{{const n=arr.length,kk=n>1?.7:1,ox=(i-(n-1)/2)*z.w*.34,sc=[0,.3,.6,1][m.st];X.save();X.beginPath();X.rect(z.x,z.y,z.w,z.h);X.clip();spr(m.d.k,z.x+z.w/2+ox+(m.st<3?Math.sin(gameT*3)*6:0),z.y+z.h-(v?4:8),(s=='U'?64:v?110:150)*kk*(v?[0,.5,.8,1][m.st]:sc),m.st==3?1:.45,m.st==3?(m.d.k=='enderman'?'#e040fb':'#f00'):0);X.restore()}});
+X.strokeStyle='#8a8a92';X.lineWidth=6;X.fillStyle='rgba(120,120,130,.85)';
+const hh=z.h*d.c;if(v){X.fillRect(z.x,z.y,z.w,hh)}else{X.fillRect(z.x,z.y,z.w,hh);for(let i=0;i<=4;i++){X.fillStyle='#3a3a3e';X.fillRect(z.x+i*(z.w-6)/4,z.y,6,hh)}}
+X.strokeRect(z.x,z.y,z.w,z.h);
+X.lineWidth=10;X.strokeStyle='#0d0a14';X.strokeRect(z.x-5,z.y-5,z.w+10,z.h+10);X.lineWidth=2;X.strokeStyle=d.c>.85?'#ff4a2e':'#5a4a78';X.shadowColor=d.c>.85?'#f22':'transparent';X.shadowBlur=d.c>.85?18:0;X.strokeRect(z.x-9,z.y-9,z.w+18,z.h+18);X.shadowBlur=0;X.fillStyle='#8a7aa8';[[z.x-5,z.y-5],[z.x+z.w+5,z.y-5],[z.x-5,z.y+z.h+5],[z.x+z.w+5,z.y+z.h+5]].forEach(p=>X.fillRect(p[0]-3,p[1]-3,6,6));
+// redstone lamps
+const st=Math.max(0,...mobs.filter(m=>m.side==s&&NAMES[s]&&!m.d.f).map(m=>m.st));
+for(let i=0;i<3;i++){X.fillStyle=st>i?(st==3?'#f33':'#fa3'):'#331';X.shadowColor=st>i?'red':'transparent';X.shadowBlur=st>i?14:0;X.fillRect(z.x+(v?z.w+8:z.w/2-30+i*24),z.y-(v?-8-i*0:22),16,12);if(v)X.fillRect(z.x+z.w+8,z.y+8+i*18,14,12)}
+X.shadowBlur=0;
+if(web&&web.s==s){X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=2;for(let i=0;i<=6;i++){X.beginPath();X.moveTo(z.x+z.w/2,z.y+z.h/2);X.lineTo(z.x+i*z.w/6,z.y);X.moveTo(z.x+z.w/2,z.y+z.h/2);X.lineTo(z.x+i*z.w/6,z.y+z.h);X.stroke()}for(let r=1;r<4;r++)X.strokeRect(z.x+z.w/2-r*z.w/8,z.y+z.h/2-r*z.h/8,r*z.w/4,r*z.h/4)}
+X.fillStyle='#fff';X.font='bold 14px Atkinson Hyperlegible, Arial';X.textAlign='center';X.fillText((s=='L'?'[A] ':s=='R'?'[D] ':(s=='U'?'[W] ':'[S] '))+NAMES[s],z.x+z.w/2,z.y+z.h+(v?-4:18));X.restore()}
+const CM=['creeper','piglin','phantom'];
+function CX(m){const c=mobs.filter(q=>CM.includes(q.d.k)&&q.st>0);return W/2+(c.indexOf(m)-(c.length-1)/2)*(c.length>2?290:260)}
+function CK(){const n=mobs.filter(q=>CM.includes(q.d.k)&&q.st>0).length;return n>2?.65:n>1?.8:1}
+function draw(){const sh=shake*10;X.save();X.clearRect(0,0,W,H);X.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);X.drawImage(BG,0,0);
+const lit=power>0;
+// center mobs
+mobs.forEach(m=>{if(m.d.k=='creeper'&&m.st>0){const a=m.st==3?1:.3;spr('creeper',CX(m),400,(m.st==3?300:140)*CK(),a,m.st==3?'#0f0':0)}
+if(m.d.k=='creaking'&&m.st==3)spr('creaking',m.px,m.py,m.hid?90:130,m.hid?.28:1,m.hid?0:'#f80');
+if(m.d.k=='piglin'&&m.st>0)spr('piglin',CX(m),400,(m.st==3?280:130)*CK(),m.st==3?1:.35,m.st==3?'#fc0':0);
+if(m.d.k=='phantom'&&m.st==3)spr('phantom',CX(m)+Math.sin(gameT*8)*40,220+Math.sin(gameT*5)*20,220*CK(),1,'#6fe0c0');
+if(m.d.k=='spider'&&m.st==3&&web){const z=DZ[web.s];spr('spider',z.x+z.w/2,z.y+z.h/2+40+Math.sin(gameT*10)*6,110,1,'#f00')}});
+for(const s of['L','R','V','U'])drawDoor(s);
+torch(290,190);torch(670,190);torch(480,150);
+// lighting
+X.fillStyle='rgba(0,0,10,'+(lit?.62:.9)+')';X.globalCompositeOperation='source-over';
+const dark=DK,d=DKX;d.globalCompositeOperation='source-over';d.clearRect(0,0,W,H);
+d.fillStyle='rgba(0,0,8,'+(lit?.7:.93)+')';d.fillRect(0,0,W,H);d.globalCompositeOperation='destination-out';
+const L=(x,y,r,a)=>{const g=d.createRadialGradient(x,y,4,x,y,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=g;d.fillRect(x-r,y-r,2*r,2*r)};
+const fl=lit?flick*(.9+Math.random()*.1):.2;L(290,190,230,fl);L(670,190,230,fl);L(480,150,260,fl*.9);L(130,300,190,.35*fl);L(830,300,190,.35*fl);
+X.drawImage(dark,0,0);light(290,185,150,.25*fl);light(670,185,150,.25*fl);light(480,145,170,.2*fl);
+mobs.forEach(m=>{if(m.d.k=='creaking'&&m.st==3){const b=.6+.4*Math.sin(gameT*30);X.fillStyle=`rgba(255,140,30,${b})`;const w=m.hid?90:130;X.shadowColor='#f80';X.shadowBlur=14;X.fillRect(m.px-w*.28,m.py-w*.78,w*.1,w*.1);X.fillRect(m.px+w*.18,m.py-w*.78,w*.1,w*.1);X.shadowBlur=0}});
+// embers
+X.fillStyle='rgba(255,170,60,.7)';parts.forEach(p=>{p.y-=p.v*.016;p.x+=Math.sin(p.y/30)*.4;if(p.y<0){p.y=H;p.x=Math.random()*W}X.fillRect(p.x,p.y,p.s,p.s)});
+// flash
+if(flashA>0){X.fillStyle=`rgba(255,255,230,${flashA*.9})`;X.fillRect(0,0,W,H)}
+if(shockA>0){X.strokeStyle=`rgba(120,200,255,${shockA})`;X.lineWidth=4;for(let i=0;i<6;i++){X.beginPath();let x=Math.random()*W,y=0;X.moveTo(x,y);while(y<H){x+=rnd(-40,40);y+=rnd(30,70);X.lineTo(x,y)}X.stroke()}}
+// vignette
+const v=X.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.75)');X.fillStyle=v;X.fillRect(0,0,W,H);X.fillStyle=SCP;X.fillRect(0,0,W,H);
+if(mask){X.fillStyle='rgba(212,166,42,.42)';X.beginPath();X.rect(0,0,W,H);X.rect(190,225,220,46);X.rect(550,225,220,46);X.fill('evenodd');X.strokeStyle='#8a6a10';X.lineWidth=6;X.strokeRect(190,225,220,46);X.strokeRect(550,225,220,46);X.fillStyle='rgba(255,240,150,.12)';for(let i=0;i<W;i+=48)X.fillRect(i,0,6,H)}
+hud();X.restore()}
+function pnl(x,y,w,h){X.fillStyle='rgba(12,9,16,.8)';X.fillRect(x,y,w,h);X.strokeStyle='#4a3d5c';X.lineWidth=2;X.strokeRect(x+1,y+1,w-2,h-2);X.strokeStyle='#000';X.strokeRect(x-1,y-1,w+2,h+2)}
+function hud(){const lo=power<20;pnl(W/2-110,10,220,74);X.textAlign='center';X.fillStyle='#ffd9a0';X.font='bold 34px '+FN;X.fillText((hour==0?12:hour)+' AM',W/2,46);X.font='15px '+FN;X.fillStyle='#9a90a6';X.fillText(night==7?'CUSTOM NIGHT':'NOC '+night,W/2,64);
+X.fillStyle='#07060a';X.fillRect(W/2-90,70,180,6);X.fillStyle='#ffb02a';X.fillRect(W/2-90,70,180*((hour+tHour/HOUR)/6),6);
+pnl(12,10,236,106);X.textAlign='left';X.font='bold 15px '+FN;X.fillStyle=lo?'#ff5a4a':'#ebe5d6';X.fillText('ZASILANIE '+power.toFixed(1)+'%',22,30);
+for(let i=0;i<10;i++){X.fillStyle='#07060a';X.fillRect(22+i*21,38,19,16);if(power>i*10){const f=Math.min(1,(power-i*10)/10);X.fillStyle=lo?'#d22':power<50?'#e90':'#5d2';X.fillRect(22+i*21,38,19*f,16);X.fillStyle='rgba(255,255,255,.25)';X.fillRect(22+i*21,38,19*f,3)}}
+const u=['L','R','V','U'].filter(s=>dr[s].w).length;X.font='15px '+FN;X.fillStyle='#9a90a6';X.fillText('Zużycie '+'▮'.repeat(u+1)+'▯'.repeat(4-u),22,76);X.fillStyle='#ffd34d';X.fillText('Totemy '+(totems?'✦ '.repeat(totems):'brak'),22,102);
+for(const k in BTN){if(k=='M'&&!mobs.some(m=>m.d.k=='piglin'))continue;const b=BTN[k],cd=k=='F'?flashCD:0,act=k=='M'&&mask;X.fillStyle=act?'#8a6a10':cd>0?'#2a1618':'#241e2c';X.fillRect(b.x,b.y,b.w,b.h);X.fillStyle='rgba(255,255,255,.12)';X.fillRect(b.x,b.y,b.w,3);X.fillStyle='rgba(0,0,0,.45)';X.fillRect(b.x,b.y+b.h-4,b.w,4);X.strokeStyle=act?'#f2c230':cd>0?'#733':'#6a2a30';X.lineWidth=2;X.strokeRect(b.x,b.y,b.w,b.h);X.fillStyle='#fff';X.textAlign='center';X.font='bold 14px '+FN;X.fillText(k=='F'?'[F] LATARKA':k=='M'?(mask?'[SPACJA] ZDEJMIJ':'[SPACJA] MASKA'):'[E] WSTRZĄS',b.x+b.w/2,b.y+27);if(cd>0){X.fillStyle='rgba(255,0,0,.35)';X.fillRect(b.x,b.y,b.w*(cd/2.5),b.h)}}
+if(msgT>0){X.textAlign='right';X.font='bold 20px '+FN;X.fillStyle='#ff5555';X.shadowColor='#000';X.shadowBlur=6;X.globalAlpha=Math.min(1,msgT);(msg.match(/.{1,24}(\s|$)/g)||[msg]).forEach((l,i)=>X.fillText(l.trim(),W-20,36+i*24));X.globalAlpha=1;X.shadowBlur=0}
+if(power<=0){X.textAlign='center';X.fillStyle='#f33';X.font='bold 22px '+FN;X.fillText('BRAK PRĄDU!',W/2,180)}}
+function drawScare(t){X.save();X.fillStyle='#000';X.fillRect(0,0,W,H);const s=520+t*400,k=scare.d.k;X.translate((Math.random()-.5)*30,(Math.random()-.5)*30);spr(k,W/2,H/2+s/2,s,1,'#f00');X.restore();X.fillStyle=`rgba(255,0,0,${.3+Math.random()*.3})`;X.fillRect(0,0,W,H)}
+function drawWin(t){const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2a5a');g.addColorStop(.6,'#f9a24a');g.addColorStop(1,'#ffe08a');X.fillStyle=g;X.fillRect(0,0,W,H);X.fillStyle='#ffe566';X.fillRect(W/2-40,H-80-t*90,80,80);X.fillStyle='#2b6a2b';X.fillRect(0,H-70,W,70);X.fillStyle='#fff';X.textAlign='center';X.font='bold 90px Atkinson Hyperlegible, Arial';X.fillText('6 AM → 7 AM',W/2,160);X.font='28px Atkinson Hyperlegible, Arial';X.fillText('Przetrwałeś '+(night==7?'Custom Night':'noc '+night)+'!',W/2,210)}
+let last=0;
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
+if(scare){scare.t0+=dt;drawScare(scare.t0)}else if(winning){winT+=dt;drawWin(winT)}else if(run){tick(dt);if(run||dead)draw()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+/* ---------- INPUT ---------- */
+const km={a:'L',d:'R',s:'V',w:'U'};
+addEventListener('keydown',e=>{if(!run||e.repeat)return;const k=e.key.toLowerCase();if(km[k])keys[km[k]]=1;if(k==' '){e.preventDefault();doMask()}if(k=='f')doFlash();if(k=='e')doShock()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(km[k])keys[km[k]]=0});
+function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+const hit=(p,z)=>p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h;
+cv.addEventListener('pointerdown',e=>{if(!run)return;au();const p=pt(e);for(const m of mobs)if(m.d.k=='creaking'&&m.st==3){const w=m.hid?90:130;if(Math.abs(p.x-m.px)<w/2+18&&p.y>m.py-w-18&&p.y<m.py+18){retreat(m);noise(.15,.2);beep(600,.1,'square',.08);say('Creaking pokonany!',1);return}}for(const s in DZ)if(hit(p,DZ[s]))dr[s].ptr=1;if(hit(p,BTN.F))doFlash();if(hit(p,BTN.M)&&mobs.some(m=>m.d.k=='piglin'))doMask();if(hit(p,BTN.E))doShock()});
+addEventListener('pointerup',()=>{if(dr)for(const s in dr)dr[s].ptr=0});
+/* ---------- MENU ---------- */
+function setCL(v){DEF.forEach(d=>CL[d.k]=v)}
+const SL={L:'Lewe drzwi',R:'Prawe drzwi',V:'Wentylacja',U:'Górny szyb',LR:'Oboje drzwi',M:'Środek',W:'Pajęczyna',B:'Środek',C:'Cały pokój',P:'Z góry'};
+const ic=(k,c)=>`<canvas class="${c||'ic'}" data-k="${k}" width="64" height="64"></canvas>`;
+function paint(){document.querySelectorAll('canvas[data-k]').forEach(c=>{const k=c.dataset.k,g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);if(IMG[k])g.drawImage(IMG[k],0,0,c.width,c.height);else if(SP[k]){const d=SP[k],q=c.width/8;d.r.forEach((r,j)=>{for(let i=0;i<8;i++)if(r[i]!='.'){g.fillStyle=d.p[r[i]];g.fillRect(i*q,j*q,Math.ceil(q),Math.ceil(q))}})}})}
+function upd(){const t=DEF.reduce((a,d)=>a+CL[d.k],0),p=t/(DEF.length*20)*100;$('thb').style.width=p+'%';$('thb').style.background=`hsl(${125-p*1.25} 85% 52%)`;$('thn').textContent=t==0?'Pusto':p<20?'Spacer':p<45?'Niepokój':p<80?'Koszmar':'Piekło'}
+function sl(e,k){CL[k]=+e.value;e.setAttribute('value',e.value);e.parentNode.style.setProperty('--l',e.value);$('cv_'+k).textContent=e.value;upd()}
+const BK=`<button class="bt" onclick="menu('main')">Wstecz</button>`;
+function menu(t,x){$('ov').style.display='flex';const m=$('mn'),n=Math.min(unlocked,6);
+if(t=='main'){const pk=DEF.filter(d=>d.min<=n),hk=pk[Math.random()*pk.length|0].k;m.innerHTML=`<div class="mm"><div class="lf"><h1 class="tt">SEVEN HOURS<br>IN MINECRAFT</h1><p class="sub">Dożyj szóstej rano. Zamykaj drzwi, pilnuj prądu i nie spuszczaj oka z ciemności.</p><button class="bt pr" onclick="start(${n})">Graj: noc ${n}</button><button class="bt" onclick="menu('nights')">Wybór nocy</button>${unlocked>=7?`<button class="bt go" onclick="menu('custom')">Custom Night</button>`:''}<button class="bt" onclick="menu('mobs')">Bestiariusz</button><button class="bt" onclick="menu('ctrl')">Sterowanie</button><div class="s">Najlepszy wynik: ${best}</div></div>${ic(hk,'hero').replace('64','256').replace('64','256')}</div>`}
+if(t=='nights')m.innerHTML=`<h1 class="tt sm">WYBÓR NOCY</h1><div class="gn">${[1,2,3,4,5,6].map(i=>`<button class="bt nt" ${i>unlocked?'disabled':''} onclick="start(${i})"><b>${i>unlocked?'🔒':i}</b>Noc ${i}</button>`).join('')}<button class="bt nt cu" ${unlocked<7?'disabled':''} onclick="menu('custom')"><b>${unlocked<7?'🔒':'∞'}</b>Custom Night</button></div>${BK}`;
+if(t=='custom')m.innerHTML=`<div class="hd"><div><h1 class="tt sm">CUSTOM NIGHT</h1><p class="sub">Ustaw poziom AI każdego moba: 0 wyłącza go, 20 to koszmar.</p></div><div class="pn st"><div class="rc">Rekord 10/20 <b>${b2?b2.toFixed(1)+' s':'brak'}</b></div><div class="rc">Zagrożenie <b id="thn"></b></div><div class="thr"><i id="thb"></i></div></div></div><div class="gr">${DEF.map(d=>`<div class="cd" style="--l:${CL[d.k]}">${ic(d.k)}<div><div class="nm">${d.n}</div><div class="tg">${SL[d.s]}</div></div><span class="lv" id="cv_${d.k}">${CL[d.k]}</span><input type="range" min="0" max="20" value="${CL[d.k]}" aria-label="${d.n}" oninput="sl(this,'${d.k}')"></div>`).join('')}</div><div class="bar"><button class="bt pr" onclick="start(7,{...CL})">Start</button><button class="bt" onclick="setCL(20);menu('custom')">Tryb 10/20</button><button class="bt" onclick="setCL(0);menu('custom')">Wyzeruj</button><button class="bt" onclick="menu('nights')">Wstecz</button></div>`;
+if(t=='mobs')m.innerHTML=`<h1 class="tt sm">BESTIARIUSZ</h1><div class="gr" style="margin:22px 0 18px">${DEF.map(d=>`<div class="mc">${ic(d.k)}<div class="nm">${d.n}</div><div class="tg">${d.min>6?'Tylko Custom Night':'Od nocy '+d.min}</div><p>${d.d}</p></div>`).join('')}</div>${BK}`;
+if(t=='ctrl')m.innerHTML=`<h1 class="tt sm">STEROWANIE</h1><div class="pn" style="margin:22px 0 18px;max-width:640px"><p><kbd>A</kbd><kbd>D</kbd><kbd>S</kbd><kbd>W</kbd>Przytrzymaj, by zamknąć lewe drzwi, prawe drzwi, dolną wentylację i górny szyb.</p><p><kbd>F</kbd>Latarka na Creepera i Spidera.</p><p><kbd>E</kbd>Wstrząs na Phantoma.</p><p><kbd>Spacja</kbd>Złota maska na Piglina.</p><p>Na dotyku przytrzymaj drzwi i dotykaj przycisków.</p><p>Zamknięte drzwi zużywają prąd, więc zamykaj je tylko wtedy, gdy trzeba. Lampki redstone przy drzwiach pokazują, jak blisko jest mob. Totem of Undying ratuje cię raz i odpycha wszystkie moby.</p></div>${BK}`;
+if(t=='lose')m.innerHTML=`<div class="mm"><div class="lf"><h1 class="tt">ZGINĄŁEŚ</h1><p class="sub">Zabił cię: ${x}.${all20()?` Przetrwałeś ${lastT.toFixed(1)} s${newRec?', to nowy rekord!':''} Rekord 10/20: ${b2.toFixed(1)} s.`:''}</p><button class="bt pr" onclick="start(night)">Spróbuj ponownie</button><button class="bt" onclick="menu('main')">Menu</button></div>${ic(String(x).toLowerCase(),'hero sm').replace(/64/g,'256')}</div>`;
+if(t=='win')m.innerHTML=`<div class="mm"><div class="lf"><h1 class="tt ok">${night==7?'CUSTOM NIGHT':'NOC '+night}<br>PRZETRWANA${night==7&&DEF.every(d=>CUST[d.k]==20)?' 10/20':''}</h1><p class="sub">Wynik: ${x}. Rekord: ${best}.${all20()?` Czas 10/20: ${lastT.toFixed(1)} s${newRec?', to nowy rekord!':''}`:''}${night==6?' Odblokowano Custom Night!':''}</p>${night<6?`<button class="bt go" onclick="start(${night+1})">Następna noc</button>`:night==7?`<button class="bt go" onclick="menu('custom')">Ustawienia Custom</button>`:''}<button class="bt" onclick="menu('main')">Menu</button></div></div>`;
+paint();if(t=='custom')upd()}
+menu('main');
+</script></body></html>
